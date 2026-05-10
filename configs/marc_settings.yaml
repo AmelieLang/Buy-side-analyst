@@ -1,0 +1,35 @@
+# ============================================================
+# MARC AGENT SETTINGS
+# ============================================================
+
+agent:
+  model: claude-opus-4-7          # Claude model for Marc's reasoning
+  max_tokens: 16000
+  extended_thinking: false        # Disable for speed; enable for deep single-stock dives
+
+hht_gate:
+  hunch_hours: 3
+  hypothesis_hours: 12
+  thesis_hours: 65
+
+fev:
+  rr_threshold_buy: 2.0           # R/R >= 2.0x required for Buy
+  rr_threshold_strong_buy: 3.0    # R/R >= 3.0x for Strong Buy
+
+documents:
+  library_path: documents/library
+  chunk_size: 1500
+  chunk_overlap: 200
+  embedding_model: voyage-finance-2
+  vector_db_path: documents/.chromadb
+  top_k_retrieval: 8
+
+output:
+  report_path: output/
+  default_format: markdown         # markdown | pdf | both
+
+chainlit:
+  title: "Marc — Multi-Asset Analyst Agent"
+  description: "Upload 10-Ks, ask about stocks, run FEV analysis"
+  port: 8000
+  show_readme_as_default: true

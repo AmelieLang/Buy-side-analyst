@@ -1,0 +1,62 @@
+# ============================================================
+# PROVIDER REGISTRY CONFIG
+# Controls which data source is used for each data type.
+# Priority: lower number = tried first. Falls back on failure.
+# ============================================================
+
+price_data:
+  - provider: yahoo_finance
+    priority: 1
+    enabled: true
+  - provider: fmp
+    priority: 2
+    enabled: true
+  - provider: finnhub
+    priority: 3
+    enabled: true
+
+fundamentals:
+  - provider: fmp
+    priority: 1
+    enabled: true
+  - provider: yahoo_finance
+    priority: 2
+    enabled: true
+  - provider: capital_iq
+    priority: 3
+    enabled: false       # flip to true when Capital IQ credentials set
+
+filings:
+  - provider: sec_edgar
+    priority: 1
+    enabled: true
+  - provider: fmp
+    priority: 2
+    enabled: true
+
+estimates:
+  - provider: fmp
+    priority: 1
+    enabled: true
+  - provider: finnhub
+    priority: 2
+    enabled: true
+  - provider: capital_iq
+    priority: 3
+    enabled: false
+
+news:
+  - provider: finnhub
+    priority: 1
+    enabled: true
+  - provider: fmp
+    priority: 2
+    enabled: true
+
+transcripts:
+  - provider: fmp
+    priority: 1
+    enabled: true
+  - provider: capital_iq
+    priority: 2
+    enabled: false

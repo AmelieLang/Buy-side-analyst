@@ -1,0 +1,17 @@
+{
+  "_comment": "Add the 'mcpServers' block below into your Claude Code config.",
+  "_config_path_windows": "%APPDATA%\\Claude\\claude_desktop_config.json",
+  "_config_path_mac": "~/Library/Application Support/Claude/claude_desktop_config.json",
+
+  "mcpServers": {
+    "marc-analyst": {
+      "command": "uv",
+      "args": [
+        "run",
+        "python",
+        "marc_mcp/marc_mcp_server.py"
+      ],
+      "cwd": "C:\\Users\\Ameli\\OneDrive\\Desktop\\Marc\\marc-agent"
+    }
+  }
+}

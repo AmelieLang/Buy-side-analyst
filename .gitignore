@@ -1,0 +1,27 @@
+# Environment & secrets
+configs/api_keys.env
+.env
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+*.egg-info/
+
+# ChromaDB vector store (can be rebuilt from documents)
+documents/.chromadb/
+
+# Outputs (generated reports)
+output/*.pdf
+output/*.md
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
