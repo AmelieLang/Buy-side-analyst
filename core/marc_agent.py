@@ -106,15 +106,24 @@ class MarcAgent:
         loop = asyncio.get_event_loop()
 
         for _round in range(self.MAX_TOOL_ROUNDS):
-            # Build API call kwargs
+            # --- Model tiering (Change 2): pick model by HHT gate level ---
+            # `gate` is already computed near the top of analyze(); reuse it.
+            agent_cfg = self.settings["agent"]
+            tiers = agent_cfg.get("model_tiers") or {}
+            chosen_model = tiers.get(gate.level.value, agent_cfg.get("model"))
+
             create_kwargs: dict = dict(
-                model=self.settings["agent"]["model"],
+                model=chosen_model,
+                # --- Prompt caching (Change 1 + 3) ---
+                # system is already a list of blocks from _build_system_prompt:
+                #   block 0: static skill (cache_control=ephemeral) — cached across queries
+                #   block 1: dynamic header + doc_context — re-processed each query
                 system=system_prompt,
                 messages=messages,
                 tools=tools,
-                max_tokens=self.settings["agent"]["max_tokens"],
+                max_tokens=agent_cfg["max_tokens"],
             )
-            if self.settings["agent"].get("extended_thinking"):
+            if agent_cfg.get("extended_thinking"):
                 create_kwargs["thinking"] = {"type": "adaptive"}
 
             # Await the async client — proper async, no thread executor needed
@@ -168,22 +177,29 @@ class MarcAgent:
     # System prompt
     # ------------------------------------------------------------------
 
-    def _build_system_prompt(self, today: str, doc_context: str) -> str:
-        base = f"""You are Marc, a buy-side multi-asset fund manager.
-Today's date: {today}
+    def _build_system_prompt(self, today: str, doc_context: str) -> list[dict]:
+        # Block 0: static skill — identical across ALL queries, so cache_control
+        # keeps it in the prompt cache between queries (not just within a query loop).
+        static_block: dict = {
+            "type": "text",
+            "text": f"You are Marc, a buy-side multi-asset fund manager.\n\n{self.skill}",
+            "cache_control": {"type": "ephemeral"},
+        }
 
-{self.skill}
-"""
+        # Block 1: dynamic header (date changes daily) + optional retrieved docs.
+        dynamic_text = f"Today's date: {today}"
         if doc_context:
-            base += f"""
+            dynamic_text += f"""
+
 ---
 ## DOCUMENT LIBRARY — RETRIEVED CONTEXT
 
 {doc_context}
 ---
-Use the above documents as primary sources. Cite them explicitly.
-"""
-        return base
+Use the above documents as primary sources. Cite them explicitly."""
+        dynamic_block: dict = {"type": "text", "text": dynamic_text}
+
+        return [static_block, dynamic_block]
 
     # ------------------------------------------------------------------
     # Tool definitions

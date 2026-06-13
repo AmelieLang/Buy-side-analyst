@@ -11,7 +11,9 @@ Features:
 """
 
 import sys
+import re
 import asyncio
+from datetime import datetime
 from pathlib import Path
 
 # Add project root to path
@@ -94,15 +96,27 @@ async def on_message(message: cl.Message):
     response_msg = cl.Message(content="")
     await response_msg.send()
 
+    full_response = ""
     try:
         async for chunk in agent.analyze(
             query=message.content,
             ticker=ticker,
             stream=True,
         ):
+            full_response += chunk
             await response_msg.stream_token(chunk)
 
         await response_msg.update()
+
+        # --- Auto-save the analysis to disk ---
+        saved_path = _save_analysis(
+            question=message.content,
+            answer=full_response,
+            ticker=ticker,
+        )
+        await cl.Message(
+            content=f"💾 *Saved to `{saved_path.relative_to(Path(__file__).parent.parent)}`*",
+        ).send()
 
     except Exception as e:
         await response_msg.update()
@@ -154,6 +168,30 @@ async def _handle_uploads(elements: list, retriever: DocumentRetriever):
 # --------------------------------------------------------------------------
 # Utilities
 # --------------------------------------------------------------------------
+
+def _save_analysis(question: str, answer: str, ticker: str | None) -> Path:
+    """Persist each Marc analysis to a timestamped markdown file under output/sessions/."""
+    sessions_dir = Path(__file__).parent.parent / "output" / "sessions"
+    sessions_dir.mkdir(parents=True, exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    ticker_tag = f"_{ticker}" if ticker else ""
+    # Sanitize question for filename (first 40 chars, alphanumeric only)
+    slug = re.sub(r"[^A-Za-z0-9]+", "-", question[:40]).strip("-").lower() or "query"
+    filename = f"{timestamp}{ticker_tag}_{slug}.md"
+    path = sessions_dir / filename
+
+    content = (
+        f"# Marc Analysis — {timestamp}\n\n"
+        f"**Ticker**: {ticker or '—'}\n\n"
+        f"---\n\n"
+        f"## Question\n\n{question}\n\n"
+        f"---\n\n"
+        f"## Marc's Answer\n\n{answer}\n"
+    )
+    path.write_text(content, encoding="utf-8")
+    return path
+
 
 def _extract_ticker(text: str) -> str | None:
     """Best-effort ticker extraction from user message."""

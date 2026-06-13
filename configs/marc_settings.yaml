@@ -3,9 +3,15 @@
 # ============================================================
 
 agent:
-  model: claude-opus-4-7          # Claude model for Marc's reasoning
+  # Default / fallback model (used if model_tiers is missing or a level is absent)
+  model: claude-sonnet-4-6
+  # Tier the model by HHT gate level: cheap for shallow work, Opus only for deep theses.
+  model_tiers:
+    Hunch: claude-haiku-4-5         # quick observations
+    Hypothesis: claude-sonnet-4-6   # directional analysis
+    Thesis: claude-opus-4-8         # deep, high-conviction work only
   max_tokens: 16000
-  extended_thinking: false        # Disable for speed; enable for deep single-stock dives
+  extended_thinking: false          # enable for deep single-stock dives
 
 hht_gate:
   hunch_hours: 3
